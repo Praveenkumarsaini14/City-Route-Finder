@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>City Route Finder — DSA Mini-Project</title>
+  <style>
+    :root {
+      --navy: #1a1a4e;
+      --navy-dark: #111138;
+      --red: #d62828;
+      --red-dark: #b01e1e;
+      --yellow: #f4c430;
+      --yellow-soft: rgba(244, 196, 48, 0.18);
+      --green: #16803c;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-alt: #eef1f8;
+      --text: #1c2038;
+      --text-muted: #555c78;
+      --border: #dce1ee;
+      --code-bg: #13162b;
+      --shadow: 0 4px 16px rgba(26, 26, 78, 0.07);
+      --radius: 12px;
+      --font-sans: "Poppins", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c0e1d;
+      --surface: #14172e;
+      --surface-alt: #1b2040;
+      --text: #eef1fc;
+      --text-muted: #a4adc9;
+      --border: #2a315c;
+      --code-bg: #090b17;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      --yellow-soft: rgba(244, 196, 48, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1100px, 92%); margin: 0 auto; }
+
+    /* Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--navy);
+      color: #fff;
+      border-bottom: 3px solid var(--yellow);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 58px;
+      padding: 0.4rem 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .brand-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--red);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-links a {
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .nav-links a:hover { background: rgba(255, 255, 255, 0.14); color: var(--yellow); }
+    .nav-actions { display: flex; align-items: center; gap: 0.45rem; }
+    .nav-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 7px;
+      padding: 0.36rem 0.65rem;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .menu-toggle { display: none; }
+
+    /* Shared Section & Card Styles */
+    section { padding: 2.8rem 0; }
+    section.alt { background: var(--surface-alt); }
+    h2.sec-title {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+      color: var(--navy);
+    }
+    [data-theme="dark"] h2.sec-title { color: #fff; }
+    .sec-sub {
+      margin: 0 0 1.4rem;
+      color: var(--text-muted);
+      max-width: 720px;
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+      color: var(--navy);
+    }
+    [data-theme="dark"] .card h3 { color: var(--yellow); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      border: none;
+      border-radius: 8px;
+      padding: 0.56rem 1rem;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-red:hover { background: var(--red-dark); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-yellow { background: var(--yellow); color: #16163a; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 0.44rem 0.78rem; font-size: 0.82rem; }
+
+    /* 1. Hero */
+    .hero {
+      background: linear-gradient(135deg, #131340 0%, #1a1a4e 65%, #27276e 100%);
+      color: #fff;
+      padding: 3.2rem 0;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(244, 196, 48, 0.16);
+      border: 1px solid rgba(244, 196, 48, 0.45);
+      color: var(--yellow);
+      padding: 0.26rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    .hero h1 { margin: 0 0 0.45rem; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.15; }
+    .hero-tagline { margin: 0 0 0.85rem; font-size: 1.12rem; color: var(--yellow); font-weight: 600; }
+    .hero-explain {
+      margin: 0 0 1.3rem;
+      max-width: 680px;
+      font-size: 0.94rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-bottom: 1.25rem; }
+    .hero-meta {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.75);
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      padding-top: 0.8rem;
+    }
+
+    /* 3. Why a Graph */
+    .static-edge { stroke: #1a1a4e; stroke-width: 2.4; }
+    [data-theme="dark"] .static-edge { stroke: #8f9de8; }
+    .goa-label { fill: #d62828; }
+    [data-theme="dark"] .goa-label { fill: #ff8e8e; }
+
+    /* 4. Interactive Demo */
+    .guide-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .guide-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--yellow);
+      border-radius: 9px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.84rem;
+    }
+    .guide-pill strong { display: block; color: var(--navy); margin-bottom: 0.15rem; }
+    [data-theme="dark"] .guide-pill strong { color: var(--yellow); }
+
+    .quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .quick-row span { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
+
+    .status-box {
+      padding: 0.78rem 1rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+    .status-box.ok { background: rgba(22, 128, 60, 0.1); border-color: rgba(22, 128, 60, 0.4); color: #12612e; }
+    [data-theme="dark"] .status-box.ok { color: #7ee29f; }
+    .status-box.err { background: rgba(214, 40, 40, 0.1); border-color: rgba(214, 40, 40, 0.4); color: #b01e1e; }
+    [data-theme="dark"] .status-box.err { color: #ff8e8e; }
+    .status-box.info { background: var(--yellow-soft); border-color: rgba(244, 196, 48, 0.55); }
+
+    .demo-layout {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+    .controls-col { display: flex; flex-direction: column; gap: 0.85rem; }
+    .ctrl-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem;
+      box-shadow: var(--shadow);
+    }
+    .ctrl-box h3 {
+      margin: 0 0 0.6rem;
+      font-size: 0.94rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .count-tag {
+      font-size: 0.72rem;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      background: var(--yellow-soft);
+      border: 1px solid rgba(244, 196, 48, 0.5);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .field { display: flex; flex-direction: column; gap: 0.2rem; margin-bottom: 0.5rem; }
+    .row-2 .field { margin-bottom: 0; }
+    label { font-size: 0.76rem; font-weight: 600; color: var(--text-muted); }
+    input, select {
+      width: 100%;
+      padding: 0.48rem 0.65rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.86rem;
+    }
+    .btn-group { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .btn-group .btn { flex: 1; }
+
+    .stage-col { display: flex; flex-direction: column; gap: 1rem; }
+    #graph-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      touch-action: none;
+      user-select: none;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 0.55rem;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td {
+      padding: 0.5rem 0.65rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th:last-child, td:last-child { border-right: none; }
+    tr:last-child td { border-bottom: none; }
+    thead th { background: var(--navy); color: #fff; }
+    tbody th { background: var(--surface-alt); text-align: left; }
+    td.diag { background: var(--surface-alt); color: var(--text-muted); font-weight: 600; }
+    td.inf { color: var(--text-muted); }
+    td.road { font-weight: 600; color: var(--navy); }
+    [data-theme="dark"] td.road { color: var(--yellow); }
+    td.cell-hl { background: rgba(214, 40, 40, 0.16); color: var(--red); font-weight: 700; }
+    [data-theme="dark"] td.cell-hl { color: #ff9494; }
+
+    .step-panel { display: none; }
+    .step-panel.show { display: block; }
+    .step-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .step-note {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--yellow);
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 0.65rem;
+    }
+
+    /* 5. How It Works */
+    .algo-list { margin: 0; padding-left: 1.15rem; font-size: 0.88rem; color: var(--text-muted); }
+    .algo-list li { margin-bottom: 0.35rem; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      background: var(--surface-alt);
+      padding: 0.08rem 0.3rem;
+      border-radius: 4px;
+    }
+    .flow-wrap {
+      background: #f8faff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.6rem;
+      margin-top: 0.6rem;
+      overflow-x: auto;
+    }
+
+    /* 7. C Code & Output */
+    .code-box {
+      background: var(--code-bg);
+      color: #e6ebff;
+      border-radius: var(--radius);
+      border: 1px solid #2a315c;
+      overflow: hidden;
+    }
+    .code-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0.9rem;
+      background: #1b2040;
+      border-bottom: 1px solid #2d3461;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+    pre {
+      margin: 0;
+      padding: 0.95rem;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      max-height: 360px;
+    }
+    .tok-pp { color: #ff8e8e; }
+    .tok-kw { color: #ffd166; font-weight: 600; }
+    .tok-type { color: #7cd4ff; }
+    .tok-fn { color: #a5f3c0; }
+    .tok-str { color: #f6b6ff; }
+    .tok-num { color: #ffb56b; }
+
+    /* 8. Apps & 9. Team */
+    .app-card { display: flex; flex-direction: column; gap: 0.45rem; }
+    .app-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--surface-alt); color: var(--navy);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    [data-theme="dark"] .app-icon { color: var(--yellow); }
+    .app-card p, .team-card p { margin: 0; font-size: 0.86rem; color: var(--text-muted); }
+
+    .team-card { text-align: center; border-top: 4px solid var(--navy); }
+    [data-theme="dark"] .team-card { border-top-color: var(--yellow); }
+    .usn {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--red);
+      background: rgba(214, 40, 40, 0.09);
+      padding: 0.14rem 0.45rem;
+      border-radius: 5px;
+      margin-bottom: 0.35rem;
+    }
+    [data-theme="dark"] .usn { color: #ff9494; background: rgba(214, 40, 40, 0.2); }
+    .guide-box {
+      max-width: 520px;
+      margin: 1rem auto 0;
+      text-align: center;
+      border-left: 4px solid var(--yellow);
+    }
+
+    /* 10. Footer */
+    footer {
+      background: var(--navy-dark);
+      color: rgba(255, 255, 255, 0.85);
+      border-top: 4px solid var(--red);
+      text-align: center;
+      padding: 1.7rem 0;
+      font-size: 0.86rem;
+    }
+    footer p { margin: 0.2rem 0; }
+
+    @media (max-width: 920px) {
+      .demo-layout, .grid-4, .guide-strip { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .menu-toggle { display: inline-block; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%; left: 0; right: 0;
+        background: var(--navy-dark);
+        flex-direction: column;
+        padding: 0.6rem 4%;
+        border-bottom: 2px solid var(--yellow);
+      }
+      .nav-links.open { display: flex; }
+      .grid-2, .row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#hero" class="brand">
+        <span class="brand-dot">CR</span>
+        <span>City Route Finder</span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#problem">Problem</a></li>
+        <li><a href="#why-graph">Why Graph</a></li>
+        <li><a href="#demo">Demo</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#complexity">Complexity</a></li>
+        <li><a href="#c-code">C Code</a></li>
+        <li><a href="#applications">Uses</a></li>
+        <li><a href="#team">Team</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button type="button" class="nav-btn" id="theme-toggle">🌙 Dark</button>
+        <button type="button" class="nav-btn menu-toggle" id="menu-toggle" aria-expanded="false">☰ Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. Hero -->
+  <section class="hero" id="hero">
+    <div class="container">
+      <span class="hero-tag">DSA Mini-Project &bull; 3rd Sem B.E. CSE &bull; 2025–26</span>
+      <h1>City Route Finder</h1>
+      <p class="hero-tagline">Find the shortest road between cities using graphs</p>
+      <p class="hero-explain">
+        <strong>What is this website?</strong> This is an interactive web showcase for our Data Structures and Applications (DSA) C mini-project.
+        It demonstrates how a real road map is stored as a <strong>weighted graph (adjacency matrix)</strong>, lets you test routes live on an interactive map, and compares it with our original C program.
+      </p>
+      <div class="hero-btns">
+        <a href="#demo" class="btn btn-red">Try the demo &rarr;</a>
+        <a href="#c-code" class="btn btn-yellow">View C Code</a>
+      </div>
+      <div class="hero-meta">
+        <strong>AMC Engineering College (Autonomous)</strong>, Bannerghatta Main Road, Bangalore-560083 (Affiliated to VTU, Belagavi)<br />
+        <strong>Team:</strong> Praveen Kumar Saini, Prashant Singh Shekhawat, Pradeep Thagunna, Pavanraj K Sheregar &bull; <strong>Guide:</strong> Geena George (Assistant Professor, Dept. of CSE)
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. The Problem -->
+  <section id="problem">
+    <div class="container">
+      <h2 class="sec-title">1. The Problem</h2>
+      <p class="sec-sub">
+        Travellers and delivery services need the shortest route between cities. Because cities are often connected through intermediate cities (for example, Mysuru &rarr; Bengaluru &rarr; Hyderabad is 715 km, whereas Mysuru &rarr; Chennai &rarr; Hyderabad is 1110 km), checking all possible routes by hand is slow and error-prone.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. Why a Graph -->
+  <section id="why-graph" class="alt">
+    <div class="container">
+      <h2 class="sec-title">2. Why a Graph?</h2>
+      <p class="sec-sub">
+        In a road network, <strong>cities are vertices</strong>, <strong>roads are edges</strong>, and <strong>distance in km is the edge weight</strong>. We use a <strong>weighted undirected graph</strong> stored in an <strong>adjacency matrix</strong>.
+      </p>
+      <div class="grid-2" style="align-items: center;">
+        <div class="card">
+          <h3>Why not an Array or Linked List?</h3>
+          <p style="margin: 0 0 0.7rem; font-size: 0.9rem; color: var(--text-muted);">
+            An <strong>array</strong> only stores items in a single straight line, and a <strong>linked list</strong> connects each node to just one next node.
+          </p>
+          <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">
+            A real city like <strong>Bengaluru</strong> connects to Mysuru, Chennai, and Hyderabad at the same time — a multi-way network that only a <strong>Graph</strong> can represent properly.
+          </p>
+        </div>
+        <div class="card" style="text-align: center;">
+          <h3 style="margin-bottom: 0.4rem;">5-City Graph Diagram</h3>
+          <svg viewBox="0 0 460 250" width="100%" height="auto" role="img" aria-label="5 city graph diagram">
+            <line x1="200" y1="145" x2="90" y2="210" class="static-edge" />
+            <line x1="200" y1="145" x2="375" y2="195" class="static-edge" />
+            <line x1="90" y1="210" x2="375" y2="195" class="static-edge" />
+            <line x1="200" y1="145" x2="295" y2="48" class="static-edge" />
+            <line x1="375" y1="195" x2="295" y2="48" class="static-edge" />
+
+            <rect x="115" y="162" width="52" height="18" rx="5" fill="#f4c430" />
+            <text x="141" y="175" fill="#1a1a4e" font-size="10.5" font-weight="700" text-anchor="middle">145 km</text>
+            <rect x="262" y="155" width="52" height="18" rx="5" fill="#f4c430" />
+            <text x="288" y="168" fill="#1a1a4e" font-size="10.5" font-weight="700" text-anchor="middle">350 km</text>
+            <rect x="208" y="196" width="52" height="18" rx="5" fill="#f4c430" />
+            <text x="234" y="209" fill="#1a1a4e" font-size="10.5" font-weight="700" text-anchor="middle">480 km</text>
+            <rect x="218" y="84" width="52" height="18" rx="5" fill="#f4c430" />
+            <text x="244" y="97" fill="#1a1a4e" font-size="10.5" font-weight="700" text-anchor="middle">570 km</text>
+            <rect x="312" y="110" width="52" height="18" rx="5" fill="#f4c430" />
+            <text x="338" y="123" fill="#1a1a4e" font-size="10.5" font-weight="700" text-anchor="middle">630 km</text>
+
+            <circle cx="200" cy="145" r="23" fill="#1a1a4e" stroke="#fff" stroke-width="2" />
+            <text x="200" y="149" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">Bengaluru</text>
+            <circle cx="90" cy="210" r="22" fill="#1a1a4e" stroke="#fff" stroke-width="2" />
+            <text x="90" y="214" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">Mysuru</text>
+            <circle cx="375" cy="195" r="22" fill="#1a1a4e" stroke="#fff" stroke-width="2" />
+            <text x="375" y="199" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">Chennai</text>
+            <circle cx="295" cy="48" r="23" fill="#1a1a4e" stroke="#fff" stroke-width="2" />
+            <text x="295" y="52" fill="#fff" font-size="9" font-weight="700" text-anchor="middle">Hyderabad</text>
+            <circle cx="72" cy="60" r="21" fill="#d62828" stroke="#fff" stroke-width="2" stroke-dasharray="4 2" />
+            <text x="72" y="64" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">Goa</text>
+            <text x="72" y="94" class="goa-label" font-size="9.5" font-weight="600" text-anchor="middle">(No road)</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Interactive Demo -->
+  <section id="demo">
+    <div class="container">
+      <h2 class="sec-title">3. Interactive Demo</h2>
+      <p class="sec-sub">
+        Try the City Route Finder directly below. Five South Indian cities are already loaded so you can test routes in one click.
+      </p>
+
+      <!-- Simple 3-step How-to Guide -->
+      <div class="guide-strip">
+        <div class="guide-pill">
+          <strong>Step 1: View Map &amp; Matrix</strong>
+          Circles are cities, lines are roads, and <code>-</code> in the table means no direct road.
+        </div>
+        <div class="guide-pill">
+          <strong>Step 2: Find Shortest Route</strong>
+          Pick a Start &amp; End city and click <em>Find Shortest Route</em> or <em>Step by step</em>.
+        </div>
+        <div class="guide-pill">
+          <strong>Step 3: Test BFS or Edit Map</strong>
+          Check reachable cities with BFS, or add up to 10 cities and new roads.
+        </div>
+      </div>
+
+      <!-- One-click Examples -->
+      <div class="quick-row">
+        <span>Quick Examples:</span>
+        <button type="button" class="btn btn-outline btn-sm" id="ex-shortest">Mysuru &rarr; Hyderabad</button>
+        <button type="button" class="btn btn-outline btn-sm" id="ex-noroute">Bengaluru &rarr; Goa (No route)</button>
+        <button type="button" class="btn btn-outline btn-sm" id="ex-bfs">BFS from Mysuru</button>
+        <button type="button" class="btn btn-outline btn-sm" id="reset-demo-btn">Reset Demo</button>
+      </div>
+
+      <div class="status-box info" id="demo-status" role="status" aria-live="polite">
+        <span id="demo-status-text">Ready! Select cities below and click a button to run Dijkstra or BFS.</span>
+      </div>
+
+      <datalist id="city-datalist"></datalist>
+
+      <div class="demo-layout">
+        <!-- Easy Controls -->
+        <div class="controls-col">
+          <div class="ctrl-box">
+            <h3><span>Find Shortest Route (Dijkstra)</span></h3>
+            <div class="row-2">
+              <div class="field">
+                <label for="src-city">From (Source)</label>
+                <select id="src-city"></select>
+              </div>
+              <div class="field">
+                <label for="dst-city">To (Destination)</label>
+                <select id="dst-city"></select>
+              </div>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-red btn-sm" id="find-route-btn">Find Shortest Route</button>
+              <button type="button" class="btn btn-yellow btn-sm" id="step-dijkstra-btn">Step by step</button>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <h3><span>Reachable Cities (BFS)</span></h3>
+            <div class="field">
+              <label for="bfs-city">Starting City</label>
+              <select id="bfs-city"></select>
+            </div>
+            <button type="button" class="btn btn-navy btn-sm" id="run-bfs-btn" style="width: 100%;">Show Reachable Cities</button>
+          </div>
+
+          <div class="ctrl-box">
+            <h3>
+              <span>Add City</span>
+              <span class="count-tag" id="city-count-badge">5 / 10 Cities</span>
+            </h3>
+            <div class="field">
+              <label for="new-city-input">New City Name</label>
+              <input type="text" id="new-city-input" maxlength="19" placeholder="e.g. Pune" />
+            </div>
+            <button type="button" class="btn btn-navy btn-sm" id="add-city-btn" style="width: 100%;">Add City</button>
+          </div>
+
+          <div class="ctrl-box">
+            <h3><span>Add Road</span></h3>
+            <div class="row-2">
+              <div class="field">
+                <label for="road-city-a">City 1</label>
+                <input type="text" id="road-city-a" list="city-datalist" value="Bengaluru" placeholder="City 1" />
+              </div>
+              <div class="field">
+                <label for="road-city-b">City 2</label>
+                <input type="text" id="road-city-b" list="city-datalist" value="Goa" placeholder="City 2" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="road-dist">Distance (km)</label>
+              <input type="number" id="road-dist" placeholder="e.g. 560 (or 0 to test error)" />
+            </div>
+            <button type="button" class="btn btn-navy btn-sm" id="add-road-btn" style="width: 100%;">Add Road</button>
+          </div>
+        </div>
+
+        <!-- Graph + Matrix -->
+        <div class="stage-col">
+          <div class="card" style="padding: 0.95rem;">
+            <div class="legend">
+              <span><span class="dot" style="background: #1a1a4e;"></span>City</span>
+              <span><span class="dot" style="background: #f4c430;"></span>Current Step</span>
+              <span><span class="dot" style="background: #d62828;"></span>Shortest Route</span>
+              <span><span class="dot" style="background: #16803c;"></span>Visited / BFS</span>
+            </div>
+            <svg id="graph-svg" viewBox="0 0 640 360" role="img" aria-label="Interactive road network graph"></svg>
+          </div>
+
+          <!-- Step-by-Step Dijkstra Table -->
+          <div class="card step-panel" id="step-panel">
+            <div class="step-head">
+              <h3 style="margin: 0;">Dijkstra Step-by-Step (<span id="step-counter">0 / 0</span>)</h3>
+              <div class="btn-group">
+                <button type="button" class="btn btn-outline btn-sm" id="step-prev-btn">Prev</button>
+                <button type="button" class="btn btn-yellow btn-sm" id="step-play-btn">Pause</button>
+                <button type="button" class="btn btn-navy btn-sm" id="step-next-btn">Next</button>
+              </div>
+            </div>
+            <div class="step-note" id="step-explanation">Click "Step by step" to animate Dijkstra.</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Index</th><th>City</th><th>dist[]</th><th>visited[]</th><th>parent[]</th></tr>
+                </thead>
+                <tbody id="dijkstra-state-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="padding: 0.95rem;">
+            <h3>Live Adjacency Matrix (km, "-" = no road)</h3>
+            <div class="table-wrap">
+              <table id="matrix-table"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. How It Works -->
+  <section id="how-it-works" class="alt">
+    <div class="container">
+      <h2 class="sec-title">4. How It Works</h2>
+      <p class="sec-sub">
+        The program stores city names in <code>city[10]</code> and road distances in <code>graph[10][10]</code> (using <code>INF = 9999</code> for no road).
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>AddCity(name)</h3>
+          <ol class="algo-list">
+            <li>If <code>n == 10</code>, print full message and stop.</li>
+            <li>If the city already exists, print exists message and stop.</li>
+            <li>Save name at <code>city[n]</code>, set diagonal to <code>0</code> and other cells to <code>INF</code>, then <code>n++</code>.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>AddRoad(a, b, d)</h3>
+          <ol class="algo-list">
+            <li>Find indices <code>i</code> and <code>j</code> of the two cities.</li>
+            <li>If a city is unknown, <code>i == j</code>, or <code>d &le; 0</code>, show an error and stop.</li>
+            <li>Set both <code>graph[i][j] = d</code> and <code>graph[j][i] = d</code> (two-way road).</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>ShortestPath(s, t) — Dijkstra</h3>
+          <ol class="algo-list">
+            <li>Set <code>dist[] = INF</code>, <code>visited[] = 0</code>, <code>parent[] = -1</code>, and <code>dist[s] = 0</code>.</li>
+            <li>Repeat <code>n</code> times: pick the nearest unvisited city <code>u</code> and mark it visited.</li>
+            <li>Update each unvisited neighbour <code>v</code> if going via <code>u</code> gives a shorter distance, and record <code>parent[v] = u</code>.</li>
+            <li>If <code>dist[t] == INF</code>, show <em>No route</em>; else trace <code>parent[]</code> back to print the route.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>Reachable(s) — BFS</h3>
+          <ol class="algo-list">
+            <li>Mark start city <code>s</code> visited and insert it into a queue.</li>
+            <li>While the queue is not empty: remove front city <code>u</code> and display it.</li>
+            <li>Insert every unvisited neighbour connected to <code>u</code> into the queue.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.15rem; text-align: center;">
+        <h3 style="margin-bottom: 0.25rem;">Program Flowchart</h3>
+        <div class="flow-wrap">
+          <svg viewBox="0 0 820 250" width="100%" height="auto" style="max-width: 820px;" role="img" aria-label="Menu-driven flowchart">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a1a4e" />
+              </marker>
+            </defs>
+            <rect x="345" y="8" width="130" height="28" rx="14" fill="#1a1a4e" />
+            <text x="410" y="26" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Start (n = 0)</text>
+            <line x1="410" y1="36" x2="410" y2="54" stroke="#1a1a4e" stroke-width="2" marker-end="url(#arr)" />
+
+            <rect x="290" y="56" width="240" height="30" rx="6" fill="#f4c430" stroke="#1a1a4e" stroke-width="1.6" />
+            <text x="410" y="75" fill="#1a1a4e" font-size="11" font-weight="700" text-anchor="middle">Display Menu &amp; Choice (1–6)</text>
+
+            <line x1="410" y1="86" x2="410" y2="102" stroke="#1a1a4e" stroke-width="2" />
+            <line x1="70" y1="102" x2="750" y2="102" stroke="#1a1a4e" stroke-width="2" />
+            <line x1="70" y1="102" x2="70" y2="120" stroke="#1a1a4e" stroke-width="1.8" marker-end="url(#arr)" />
+            <line x1="206" y1="102" x2="206" y2="120" stroke="#1a1a4e" stroke-width="1.8" marker-end="url(#arr)" />
+            <line x1="342" y1="102" x2="342" y2="120" stroke="#1a1a4e" stroke-width="1.8" marker-end="url(#arr)" />
+            <line x1="478" y1="102" x2="478" y2="120" stroke="#1a1a4e" stroke-width="1.8" marker-end="url(#arr)" />
+            <line x1="614" y1="102" x2="614" y2="120" stroke="#1a1a4e" stroke-width="1.8" marker-end="url(#arr)" />
+            <line x1="750" y1="102" x2="750" y2="120" stroke="#d62828" stroke-width="1.8" marker-end="url(#arr)" />
+
+            <rect x="15" y="122" width="110" height="44" rx="6" fill="#fff" stroke="#1a1a4e" />
+            <text x="70" y="140" fill="#d62828" font-size="10.5" font-weight="700" text-anchor="middle">1. Add City</text>
+            <text x="70" y="155" fill="#1c2038" font-size="10" text-anchor="middle">city[n++]</text>
+
+            <rect x="151" y="122" width="110" height="44" rx="6" fill="#fff" stroke="#1a1a4e" />
+            <text x="206" y="140" fill="#d62828" font-size="10.5" font-weight="700" text-anchor="middle">2. Add Road</text>
+            <text x="206" y="155" fill="#1c2038" font-size="10" text-anchor="middle">graph[i][j]=d</text>
+
+            <rect x="287" y="122" width="110" height="44" rx="6" fill="#fff" stroke="#1a1a4e" />
+            <text x="342" y="140" fill="#d62828" font-size="10.5" font-weight="700" text-anchor="middle">3. Matrix</text>
+            <text x="342" y="155" fill="#1c2038" font-size="10" text-anchor="middle">Print table</text>
+
+            <rect x="423" y="122" width="110" height="44" rx="6" fill="#fff" stroke="#1a1a4e" />
+            <text x="478" y="140" fill="#d62828" font-size="10.5" font-weight="700" text-anchor="middle">4. Shortest</text>
+            <text x="478" y="155" fill="#1c2038" font-size="10" text-anchor="middle">Run Dijkstra</text>
+
+            <rect x="559" y="122" width="110" height="44" rx="6" fill="#fff" stroke="#1a1a4e" />
+            <text x="614" y="140" fill="#d62828" font-size="10.5" font-weight="700" text-anchor="middle">5. Reachable</text>
+            <text x="614" y="155" fill="#1c2038" font-size="10" text-anchor="middle">Run BFS</text>
+
+            <rect x="700" y="122" width="100" height="44" rx="16" fill="#d62828" />
+            <text x="750" y="148" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">6. Exit (Stop)</text>
+
+            <line x1="70" y1="166" x2="70" y2="192" stroke="#1a1a4e" stroke-width="1.8" />
+            <line x1="206" y1="166" x2="206" y2="192" stroke="#1a1a4e" stroke-width="1.8" />
+            <line x1="342" y1="166" x2="342" y2="192" stroke="#1a1a4e" stroke-width="1.8" />
+            <line x1="478" y1="166" x2="478" y2="192" stroke="#1a1a4e" stroke-width="1.8" />
+            <line x1="614" y1="166" x2="614" y2="192" stroke="#1a1a4e" stroke-width="1.8" />
+            <line x1="70" y1="192" x2="614" y2="192" stroke="#1a1a4e" stroke-width="1.8" />
+            <polyline points="342,192 342,216 10,216 10,71 288,71" fill="none" stroke="#1a1a4e" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr)" />
+            <text x="175" y="234" fill="#1a1a4e" font-size="10.5" font-weight="600" text-anchor="middle">Repeat until Choice == 6</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Complexity -->
+  <section id="complexity">
+    <div class="container">
+      <h2 class="sec-title">5. Complexity Analysis</h2>
+      <p class="sec-sub">Here <strong>V</strong> is the number of cities (maximum <code>10</code>).</p>
+      <div class="table-wrap" style="background: var(--surface);">
+        <table>
+          <thead>
+            <tr><th style="text-align: left;">Operation</th><th>Time</th><th>Space</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Add City</th><td><code>O(V)</code></td><td><code>O(V&sup2;)</code> matrix</td></tr>
+            <tr><th>Add Road</th><td><code>O(1)</code></td><td><code>O(V&sup2;)</code> matrix</td></tr>
+            <tr><th>Display Matrix</th><td><code>O(V&sup2;)</code></td><td><code>O(1)</code></td></tr>
+            <tr><th>Shortest Route (Dijkstra)</th><td><code>O(V&sup2;)</code></td><td><code>O(V)</code></td></tr>
+            <tr><th>Reachable Cities (BFS)</th><td><code>O(V&sup2;)</code></td><td><code>O(V)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. C Code & Sample Output -->
+  <section id="c-code" class="alt">
+    <div class="container">
+      <h2 class="sec-title">6. Original C Program &amp; Output</h2>
+      <p class="sec-sub">The complete C code behind this project and a sample terminal run.</p>
+      <div class="grid-2">
+        <div class="code-box">
+          <div class="code-top">
+            <span>city_route_finder.c</span>
+            <button type="button" class="btn btn-yellow btn-sm" id="copy-code-btn">Copy Code</button>
+          </div>
+          <pre><code id="c-code-display"></code></pre>
+        </div>
+
+        <div class="code-box">
+          <div class="code-top">
+            <span style="color: var(--yellow);">Sample Output</span>
+          </div>
+          <pre>=== City Route Finder (Graph) ===
+1. Add City
+2. Add Road (with distance)
+3. Display Adjacency Matrix
+4. Find Shortest Route
+5. Cities Reachable from a City (BFS)
+6. Exit
+
+Enter your choice: 3
+--- Adjacency Matrix (distance in km, - means no road) ---
+          Bengaluru Mysuru    Chennai   Hyderabad Goa
+Bengaluru 0         145       350       570       -
+Mysuru    145       0         480       -         -
+Chennai   350       480       0         630       -
+Hyderabad 570       -         630       0         -
+Goa       -         -         -         -         0
+
+Enter your choice: 4
+Enter source city: Mysuru
+Enter destination city: Hyderabad
+[Shortest Route] Mysuru -&gt; Bengaluru -&gt; Hyderabad
+Total distance: 715 km
+
+Enter your choice: 4
+Enter source city: Bengaluru
+Enter destination city: Goa
+[No Route] No road connection between Bengaluru and Goa.
+
+Enter your choice: 5
+Enter starting city: Mysuru
+Cities reachable from Mysuru (BFS order): Mysuru Bengaluru Chennai Hyderabad
+
+Enter your choice: 2
+Enter first city: Bengaluru
+Enter second city: Delhi
+Enter distance in km: 10
+[Error] Invalid cities or distance.</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Real-World Applications -->
+  <section id="applications">
+    <div class="container">
+      <h2 class="sec-title">7. Real-World Applications</h2>
+      <div class="grid-4" style="margin-top: 1rem;">
+        <div class="card app-card">
+          <div class="app-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <h3>Navigation Apps</h3>
+          <p>Finding the shortest route on maps like Google Maps.</p>
+        </div>
+        <div class="card app-card">
+          <div class="app-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          </div>
+          <h3>Delivery &amp; Logistics</h3>
+          <p>Choosing faster routes between warehouses and customers.</p>
+        </div>
+        <div class="card app-card">
+          <div class="app-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M12 3v8M8 19l-2 3M16 19l2 3"/></svg>
+          </div>
+          <h3>Railway &amp; Bus Planning</h3>
+          <p>Checking connected stations and planning multi-stop travel.</p>
+        </div>
+        <div class="card app-card">
+          <div class="app-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          </div>
+          <h3>Computer Networks</h3>
+          <p>Sending data packets along the shortest path between routers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Team -->
+  <section id="team" class="alt">
+    <div class="container">
+      <h2 class="sec-title">8. Team &amp; Guide</h2>
+      <div class="grid-4" style="margin-top: 1rem;">
+        <div class="card team-card">
+          <h3>Praveen Kumar Saini</h3>
+          <span class="usn">1AX25CS106</span>
+          <p>CSE, AMC Engineering College</p>
+        </div>
+        <div class="card team-card">
+          <h3>Prashant Singh Shekhawat</h3>
+          <span class="usn">1AX25CS102</span>
+          <p>CSE, AMC Engineering College</p>
+        </div>
+        <div class="card team-card">
+          <h3>Pradeep Thagunna</h3>
+          <span class="usn">1AX25CS097</span>
+          <p>CSE, AMC Engineering College</p>
+        </div>
+        <div class="card team-card">
+          <h3>Pavanraj K Sheregar</h3>
+          <span class="usn">1AX25CS091</span>
+          <p>CSE, AMC Engineering College</p>
+        </div>
+      </div>
+      <div class="card guide-box">
+        <h3 style="margin-bottom: 0.2rem;">Guide: Geena George</h3>
+        <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">Assistant Professor, Dept. of CSE, AMC Engineering College</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Footer -->
+  <footer>
+    <div class="container">
+      <p><strong>AMC Engineering College (Autonomous)</strong>, Bannerghatta Main Road, Bangalore-560083</p>
+      <p>Affiliated to Visvesvaraya Technological University (VTU), Belagavi &bull; 2025-26</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Original C Program & Highlighter */
+      const RAW_C_CODE = `#include <stdio.h>
+#include <string.h>
+#define MAX 10
+#define INF 9999
+
+char city[MAX][20];
+int graph[MAX][MAX];
+int n = 0;
+
+int findCity(char name[]) {
+    for (int i = 0; i < n; i++)
+        if (strcmp(city[i], name) == 0)
+            return i;
+    return -1;
+}
+
+void addCity(void) {
+    if (n == MAX) {
+        printf("\\n[Full] Cannot add more cities (maximum %d).\\n", MAX);
+        return;
+    }
+    char name[20];
+    printf("Enter city name: ");
+    scanf("%19s", name);
+    if (findCity(name) != -1) {
+        printf("\\n[Exists] %s is already added.\\n", name);
+        return;
+    }
+    strcpy(city[n], name);
+    for (int i = 0; i <= n; i++)
+        graph[n][i] = graph[i][n] = (i == n) ? 0 : INF;
+    n++;
+    printf("\\n[Success] City %s added (index %d).\\n", name, n - 1);
+}
+
+void addRoad(void) {
+    char a[20], b[20];
+    int d;
+    if (n < 2) {
+        printf("\\n[Error] Add at least two cities first.\\n");
+        return;
+    }
+    printf("Enter first city: ");
+    scanf("%19s", a);
+    printf("Enter second city: ");
+    scanf("%19s", b);
+    printf("Enter distance in km: ");
+    scanf("%d", &d);
+    int i = findCity(a), j = findCity(b);
+    if (i == -1 || j == -1 || i == j || d <= 0) {
+        printf("\\n[Error] Invalid cities or distance.\\n");
+        return;
+    }
+    graph[i][j] = graph[j][i] = d;
+    printf("\\n[Success] Road added: %s <-> %s (%d km)\\n", city[i], city[j], d);
+}
+
+void displayMatrix(void) {
+    if (n == 0) {
+        printf("\\n[Empty] No cities added yet.\\n");
+        return;
+    }
+    printf("\\n--- Adjacency Matrix (distance in km, - means no road) ---\\n");
+    printf("%-10s", "");
+    for (int i = 0; i < n; i++) printf("%-10s", city[i]);
+    printf("\\n");
+    for (int i = 0; i < n; i++) {
+        printf("%-10s", city[i]);
+        for (int j = 0; j < n; j++) {
+            if (graph[i][j] == INF) printf("%-10s", "-");
+            else printf("%-10d", graph[i][j]);
+        }
+        printf("\\n");
+    }
+}
+
+void shortestPath(void) {
+    char a[20], b[20];
+    int dist[MAX], visited[MAX], parent[MAX];
+    if (n < 2) {
+        printf("\\n[Error] Add at least two cities first.\\n");
+        return;
+    }
+    printf("Enter source city: ");
+    scanf("%19s", a);
+    printf("Enter destination city: ");
+    scanf("%19s", b);
+    int s = findCity(a), t = findCity(b);
+    if (s == -1 || t == -1) {
+        printf("\\n[Error] City not found.\\n");
+        return;
+    }
+    for (int i = 0; i < n; i++) {
+        dist[i] = INF;
+        visited[i] = 0;
+        parent[i] = -1;
+    }
+    dist[s] = 0;
+    for (int k = 0; k < n; k++) {
+        int u = -1;
+        for (int i = 0; i < n; i++)
+            if (!visited[i] && (u == -1 || dist[i] < dist[u]))
+                u = i;
+        if (u == -1 || dist[u] == INF) break;
+        visited[u] = 1;
+        for (int v = 0; v < n; v++)
+            if (!visited[v] && graph[u][v] != INF && dist[u] + graph[u][v] < dist[v]) {
+                dist[v] = dist[u] + graph[u][v];
+                parent[v] = u;
+            }
+    }
+    if (dist[t] == INF) {
+        printf("\\n[No Route] No road connection between %s and %s.\\n", city[s], city[t]);
+        return;
+    }
+    int path[MAX], len = 0;
+    for (int v = t; v != -1; v = parent[v])
+        path[len++] = v;
+    printf("\\n[Shortest Route] ");
+    for (int i = len - 1; i >= 0; i--) {
+        printf("%s", city[path[i]]);
+        if (i > 0) printf(" -> ");
+    }
+    printf("\\nTotal distance: %d km\\n", dist[t]);
+}
+
+void reachable(void) {
+    char a[20];
+    int visited[MAX] = {0}, queue[MAX], front = 0, rear = 0;
+    printf("Enter starting city: ");
+    scanf("%19s", a);
+    int s = findCity(a);
+    if (s == -1) {
+        printf("\\n[Error] City not found.\\n");
+        return;
+    }
+    visited[s] = 1;
+    queue[rear++] = s;
+    printf("\\nCities reachable from %s (BFS order): ", city[s]);
+    while (front < rear) {
+        int u = queue[front++];
+        printf("%s ", city[u]);
+        for (int v = 0; v < n; v++)
+            if (graph[u][v] != INF && graph[u][v] != 0 && !visited[v]) {
+                visited[v] = 1;
+                queue[rear++] = v;
+            }
+    }
+    printf("\\n");
+}
+
+int main(void) {
+    int choice;
+    do {
+        printf("\\n=== City Route Finder (Graph) ===\\n");
+        printf("1. Add City\\n2. Add Road (with distance)\\n3. Display Adjacency Matrix\\n");
+        printf("4. Find Shortest Route\\n5. Cities Reachable from a City (BFS)\\n6. Exit\\n");
+        printf("Enter your choice: ");
+        if (scanf("%d", &choice) != 1) {
+            printf("\\nInvalid input! Please enter a number.\\n");
+            while (getchar() != '\\n');
+            choice = 0;
+            continue;
+        }
+        switch (choice) {
+            case 1: addCity(); break;
+            case 2: addRoad(); break;
+            case 3: displayMatrix(); break;
+            case 4: shortestPath(); break;
+            case 5: reachable(); break;
+            case 6: printf("\\nExiting program. Goodbye!\\n"); break;
+            default: printf("\\nInvalid choice! Select options 1 to 6.\\n");
+        }
+    } while (choice != 6);
+    return 0;
+}`;
+
+      const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      function highlightC(code) {
+        const kw = new Set(["if", "else", "for", "while", "do", "switch", "case", "default", "break", "continue", "return"]);
+        const tp = new Set(["int", "char", "void"]);
+        return code.split("\n").map((line) => {
+          if (line.trim().startsWith("#")) return `<span class="tok-pp">${esc(line)}</span>`;
+          let out = "", i = 0;
+          while (i < line.length) {
+            if (line[i] === '"' || line[i] === "'") {
+              const q = line[i]; let j = i + 1;
+              while (j < line.length && line[j] !== q) { if (line[j] === "\\") j++; j++; }
+              out += `<span class="tok-str">${esc(line.slice(i, j + 1))}</span>`;
+              i = j + 1;
+            } else if (/[0-9]/.test(line[i]) && (i === 0 || !/[A-Za-z_]/.test(line[i - 1]))) {
+              let j = i; while (j < line.length && /[0-9]/.test(line[j])) j++;
+              out += `<span class="tok-num">${esc(line.slice(i, j))}</span>`;
+              i = j;
+            } else if (/[A-Za-z_]/.test(line[i])) {
+              let j = i; while (j < line.length && /[A-Za-z0-9_]/.test(line[j])) j++;
+              const w = line.slice(i, j);
+              if (kw.has(w)) out += `<span class="tok-kw">${w}</span>`;
+              else if (tp.has(w)) out += `<span class="tok-type">${w}</span>`;
+              else if (line[j] === "(") out += `<span class="tok-fn">${w}</span>`;
+              else out += esc(w);
+              i = j;
+            } else { out += esc(line[i]); i++; }
+          }
+          return out;
+        }).join("\n");
+      }
+      document.getElementById("c-code-display").innerHTML = highlightC(RAW_C_CODE);
+
+      const copyBtn = document.getElementById("copy-code-btn");
+      copyBtn.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(RAW_C_CODE); } catch {}
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = "Copy Code"; }, 1600);
+      });
+
+      /* 2. Theme & Mobile Nav */
+      const rootEl = document.documentElement;
+      const themeBtn = document.getElementById("theme-toggle");
+      function setTheme(t) {
+        rootEl.setAttribute("data-theme", t);
+        themeBtn.textContent = t === "dark" ? "☀️ Light" : "🌙 Dark";
+        try { localStorage.setItem("crf-theme", t); } catch {}
+      }
+      try { const s = localStorage.getItem("crf-theme"); if (s === "dark") setTheme("dark"); } catch {}
+      themeBtn.addEventListener("click", () => {
+        setTheme(rootEl.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        renderGraph();
+      });
+
+      const menuBtn = document.getElementById("menu-toggle");
+      const navLinks = document.getElementById("nav-links");
+      menuBtn.addEventListener("click", () => {
+        const open = navLinks.classList.toggle("open");
+        menuBtn.setAttribute("aria-expanded", String(open));
+      });
+      navLinks.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => navLinks.classList.remove("open")));
+
+      /* 3. Graph Data & Exact C Logic (MAX = 10, INF = 9999) */
+      const MAX = 10, INF = 9999;
+      const SLOTS = [
+        { x: 265, y: 190 }, { x: 125, y: 290 }, { x: 505, y: 270 }, { x: 395, y: 78 }, { x: 105, y: 95 },
+        { x: 540, y: 95 }, { x: 235, y: 65 }, { x: 65, y: 200 }, { x: 330, y: 315 }, { x: 570, y: 190 }
+      ];
+
+      let city = [], graph = [], n = 0, pos = [];
+      let vis = { pathNodes: new Set(), pathEdges: new Set(), visited: new Set(), active: -1, check: -1, bfs: new Map() };
+      let steps = [], stepIdx = 0, timer = null, playing = false;
+
+      const eKey = (u, v) => (u < v ? `${u}-${v}` : `${v}-${u}`);
+      function findCity(name) {
+        const c = name.trim().toLowerCase();
+        if (!c) return -1;
+        for (let i = 0; i < n; i++) if (city[i].toLowerCase() === c) return i;
+        return -1;
+      }
+
+      function addCityInternal(name) {
+        if (n === MAX) return { ok: false, msg: `[Full] Cannot add more cities (maximum ${MAX}).` };
+        const t = name.trim();
+        if (!t) return { ok: false, msg: "[Error] Please enter a city name." };
+        if (findCity(t) !== -1) return { ok: false, msg: `[Exists] ${t} is already added.` };
+        city[n] = t;
+        for (let i = 0; i <= n; i++) graph[n][i] = graph[i][n] = i === n ? 0 : INF;
+        pos[n] = { ...SLOTS[n] };
+        n++;
+        return { ok: true, msg: `[Success] City ${t} added (index ${n - 1}).` };
+      }
+
+      function addRoadInternal(a, b, d) {
+        if (n < 2) return { ok: false, msg: "[Error] Add at least two cities first." };
+        const i = findCity(a), j = findCity(b);
+        if (i === -1 || j === -1 || i === j || !Number.isFinite(d) || d <= 0) {
+          return { ok: false, msg: "[Error] Invalid cities or distance." };
+        }
+        const distVal = Math.round(d);
+        graph[i][j] = graph[j][i] = distVal;
+        return { ok: true, msg: `[Success] Road added: ${city[i]} <-> ${city[j]} (${distVal} km)` };
+      }
+
+      function clearVis() {
+        stopAnim();
+        vis = { pathNodes: new Set(), pathEdges: new Set(), visited: new Set(), active: -1, check: -1, bfs: new Map() };
+      }
+
+      /* 4. Dijkstra & BFS */
+      function computeDijkstraSteps(s, t) {
+        const dist = new Array(n).fill(INF), visited = new Array(n).fill(0), parent = new Array(n).fill(-1);
+        const rec = [];
+        dist[s] = 0;
+        rec.push({
+          dist: dist.slice(), visited: visited.slice(), parent: parent.slice(),
+          active: s, check: -1, pNodes: new Set(), pEdges: new Set(),
+          msg: `Start at ${city[s]}: dist[${city[s]}] = 0, others = INF (9999).`
+        });
+
+        for (let k = 0; k < n; k++) {
+          let u = -1;
+          for (let i = 0; i < n; i++) if (!visited[i] && (u === -1 || dist[i] < dist[u])) u = i;
+          if (u === -1 || dist[u] === INF) break;
+          visited[u] = 1;
+          rec.push({
+            dist: dist.slice(), visited: visited.slice(), parent: parent.slice(),
+            active: u, check: -1, pNodes: new Set(), pEdges: new Set(),
+            msg: `Pick nearest unvisited city: ${city[u]} (${dist[u]} km). Mark visited.`
+          });
+          for (let v = 0; v < n; v++) {
+            if (!visited[v] && graph[u][v] !== INF && dist[u] + graph[u][v] < dist[v]) {
+              dist[v] = dist[u] + graph[u][v];
+              parent[v] = u;
+              rec.push({
+                dist: dist.slice(), visited: visited.slice(), parent: parent.slice(),
+                active: u, check: v, pNodes: new Set(), pEdges: new Set(),
+                msg: `Shorter road via ${city[u]} to ${city[v]}: new dist = ${dist[v]} km.`
+              });
+            }
+          }
+        }
+
+        if (dist[t] === INF) {
+          rec.push({
+            dist: dist.slice(), visited: visited.slice(), parent: parent.slice(),
+            active: -1, check: -1, pNodes: new Set(), pEdges: new Set(), ok: false,
+            msg: `[No Route] No road connection between ${city[s]} and ${city[t]}.`
+          });
+        } else {
+          const path = [];
+          for (let v = t; v !== -1; v = parent[v]) path.push(v);
+          path.reverse();
+          const pEdges = new Set();
+          for (let i = 0; i < path.length - 1; i++) pEdges.add(eKey(path[i], path[i + 1]));
+          const text = path.map((i) => city[i]).join(" -> ");
+          rec.push({
+            dist: dist.slice(), visited: visited.slice(), parent: parent.slice(),
+            active: -1, check: -1, pNodes: new Set(path), pEdges, ok: true,
+            total: dist[t], text,
+            msg: `[Shortest Route] ${text} (Total distance: ${dist[t]} km)`
+          });
+        }
+        return rec;
+      }
+
+      function computeBFS(s) {
+        const visited = new Array(n).fill(0), queue = [];
+        let front = 0, rear = 0;
+        const order = [];
+        visited[s] = 1;
+        queue[rear++] = s;
+        while (front < rear) {
+          const u = queue[front++];
+          order.push(u);
+          for (let v = 0; v < n; v++) {
+            if (graph[u][v] !== INF && graph[u][v] !== 0 && !visited[v]) {
+              visited[v] = 1;
+              queue[rear++] = v;
+            }
+          }
+        }
+        return order;
+      }
+
+      /* 5. UI Renderers */
+      const statusBox = document.getElementById("demo-status");
+      const statusText = document.getElementById("demo-status-text");
+      function setStatus(type, msg) {
+        statusBox.className = `status-box ${type}`;
+        statusText.textContent = msg;
+      }
+
+      function syncDropdowns() {
+        const src = document.getElementById("src-city");
+        const dst = document.getElementById("dst-city");
+        const bfs = document.getElementById("bfs-city");
+        const prevS = src.value, prevD = dst.value, prevB = bfs.value;
+        const opts = city.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+        src.innerHTML = opts;
+        dst.innerHTML = opts;
+        bfs.innerHTML = opts;
+        if (city.includes(prevS)) src.value = prevS;
+        if (city.includes(prevD)) dst.value = prevD;
+        if (city.includes(prevB)) bfs.value = prevB;
+        document.getElementById("city-datalist").innerHTML = city.map((c) => `<option value="${esc(c)}"></option>`).join("");
+        document.getElementById("city-count-badge").textContent = `${n} / ${MAX} Cities`;
+      }
+
+      function renderMatrix() {
+        const tbl = document.getElementById("matrix-table");
+        let h = `<thead><tr><th>City</th>${city.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>`;
+        for (let i = 0; i < n; i++) {
+          h += `<tr><th>${esc(city[i])}</th>`;
+          for (let j = 0; j < n; j++) {
+            const v = graph[i][j];
+            let cls = i === j ? "diag" : v === INF ? "inf" : "road";
+            if (vis.pathEdges.has(eKey(i, j))) cls += " cell-hl";
+            h += `<td class="${cls}">${v === INF ? "-" : v}</td>`;
+          }
+          h += "</tr>";
+        }
+        tbl.innerHTML = h + "</tbody>";
+      }
+
+      function renderGraph() {
+        const svg = document.getElementById("graph-svg");
+        const dark = rootEl.getAttribute("data-theme") === "dark";
+        const edgeCol = dark ? "#4a5388" : "#9aa4c6";
+        const bgLbl = dark ? "#1b2040" : "#ffffff";
+        const txtCol = dark ? "#eef1fc" : "#1a1a4e";
+        let out = "";
+
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            if (graph[i][j] === INF) continue;
+            const p1 = pos[i], p2 = pos[j];
+            const isPath = vis.pathEdges.has(eKey(i, j));
+            const isChk = (vis.active === i && vis.check === j) || (vis.active === j && vis.check === i);
+            const col = isPath ? "#d62828" : isChk ? "#f4c430" : edgeCol;
+            out += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${col}" stroke-width="${isPath ? 4.2 : 2.3}" />`;
+            const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+            out += `<rect x="${mx - 24}" y="${my - 10}" width="48" height="20" rx="6" fill="${isPath ? "#d62828" : bgLbl}" stroke="${col}" />`;
+            out += `<text x="${mx}" y="${my + 4}" fill="${isPath ? "#fff" : txtCol}" font-size="10.5" font-weight="700" text-anchor="middle">${graph[i][j]} km</text>`;
+          }
+        }
+
+        for (let i = 0; i < n; i++) {
+          const p = pos[i];
+          const bfsN = vis.bfs.get(i);
+          let fill = dark ? "#242b61" : "#1a1a4e", tc = "#fff", sc = "#fff";
+          if (vis.active === i || vis.check === i) { fill = "#f4c430"; tc = "#1a1a4e"; sc = "#d62828"; }
+          else if (vis.pathNodes.has(i)) { fill = "#d62828"; sc = "#f4c430"; }
+          else if (vis.visited.has(i) || bfsN !== undefined) { fill = "#16803c"; }
+          const lbl = city[i].length > 10 ? city[i].slice(0, 9) + "…" : city[i];
+          out += `<g class="city-node" data-idx="${i}" style="cursor: grab;">
+            <circle cx="${p.x}" cy="${p.y}" r="24" fill="${fill}" stroke="${sc}" stroke-width="2.6" />
+            <text x="${p.x}" y="${p.y + 4}" fill="${tc}" font-size="10.5" font-weight="700" text-anchor="middle">${esc(lbl)}</text>`;
+          if (bfsN !== undefined) {
+            out += `<circle cx="${p.x + 19}" cy="${p.y - 19}" r="9" fill="#f4c430" stroke="#1a1a4e" stroke-width="1.5" />
+              <text x="${p.x + 19}" y="${p.y - 15}" fill="#1a1a4e" font-size="9.5" font-weight="800" text-anchor="middle">${bfsN}</text>`;
+          }
+          out += "</g>";
+        }
+        svg.innerHTML = out;
+      }
+
+      function refreshUI() { syncDropdowns(); renderGraph(); renderMatrix(); }
+
+      /* 6. Step-by-Step Controls */
+      const stepPanel = document.getElementById("step-panel");
+      const playBtn = document.getElementById("step-play-btn");
+      function stopAnim() { clearInterval(timer); timer = null; playing = false; playBtn.textContent = "Play"; }
+      function hideSteps() { stopAnim(); stepPanel.classList.remove("show"); }
+
+      function applyStep(idx) {
+        if (!steps.length) return;
+        stepIdx = Math.max(0, Math.min(idx, steps.length - 1));
+        const st = steps[stepIdx];
+        vis.active = st.active; vis.check = st.check;
+        vis.pathNodes = new Set(st.pNodes); vis.pathEdges = new Set(st.pEdges);
+        vis.visited = new Set(st.visited.map((v, i) => (v ? i : -1)).filter((i) => i !== -1));
+        vis.bfs = new Map();
+
+        document.getElementById("step-counter").textContent = `${stepIdx + 1} / ${steps.length}`;
+        document.getElementById("step-explanation").textContent = st.msg;
+        document.getElementById("dijkstra-state-body").innerHTML = city.map((name, i) => `
+          <tr>
+            <td>${i}</td>
+            <td><strong>${esc(name)}</strong></td>
+            <td>${st.dist[i] === INF ? "INF" : st.dist[i] + " km"}</td>
+            <td>${st.visited[i]}</td>
+            <td>${st.parent[i] === -1 ? "-1" : esc(city[st.parent[i]])}</td>
+          </tr>`).join("");
+
+        if (stepIdx === steps.length - 1) {
+          setStatus(st.ok === false ? "err" : "ok", st.msg);
+          stopAnim();
+        } else {
+          setStatus("info", st.msg);
+        }
+        renderGraph(); renderMatrix();
+      }
+
+      function startPlay() {
+        stopAnim(); playing = true; playBtn.textContent = "Pause";
+        timer = setInterval(() => { if (stepIdx < steps.length - 1) applyStep(stepIdx + 1); else stopAnim(); }, 1100);
+      }
+
+      document.getElementById("step-prev-btn").addEventListener("click", () => { stopAnim(); applyStep(stepIdx - 1); });
+      document.getElementById("step-next-btn").addEventListener("click", () => { stopAnim(); applyStep(stepIdx + 1); });
+      playBtn.addEventListener("click", () => { if (playing) stopAnim(); else { if (stepIdx >= steps.length - 1) applyStep(0); startPlay(); } });
+
+      /* 7. Reset & Action Handlers */
+      function resetDemo() {
+        city = []; n = 0; pos = [];
+        graph = Array.from({ length: MAX }, (_, r) => Array.from({ length: MAX }, (_, c) => (r === c ? 0 : INF)));
+        ["Bengaluru", "Mysuru", "Chennai", "Hyderabad", "Goa"].forEach(addCityInternal);
+        addRoadInternal("Bengaluru", "Mysuru", 145);
+        addRoadInternal("Bengaluru", "Chennai", 350);
+        addRoadInternal("Mysuru", "Chennai", 480);
+        addRoadInternal("Bengaluru", "Hyderabad", 570);
+        addRoadInternal("Chennai", "Hyderabad", 630);
+        clearVis(); hideSteps(); refreshUI();
+        document.getElementById("src-city").value = "Mysuru";
+        document.getElementById("dst-city").value = "Hyderabad";
+        document.getElementById("bfs-city").value = "Mysuru";
+        setStatus("info", "Loaded 5 cities and 5 roads. Click 'Find Shortest Route' or pick a quick example!");
+      }
+
+      function runShortest(stepMode) {
+        clearVis();
+        const s = findCity(document.getElementById("src-city").value);
+        const t = findCity(document.getElementById("dst-city").value);
+        if (s === -1 || t === -1) { hideSteps(); setStatus("err", "[Error] City not found."); refreshUI(); return; }
+        steps = computeDijkstraSteps(s, t);
+        if (stepMode) {
+          stepPanel.classList.add("show");
+          applyStep(0); startPlay();
+        } else {
+          hideSteps();
+          const last = steps[steps.length - 1];
+          vis.pathNodes = new Set(last.pNodes); vis.pathEdges = new Set(last.pEdges);
+          setStatus(last.ok ? "ok" : "err", last.msg);
+          refreshUI();
+        }
+      }
+
+      function runBFS() {
+        clearVis(); hideSteps();
+        const s = findCity(document.getElementById("bfs-city").value);
+        if (s === -1) { setStatus("err", "[Error] City not found."); refreshUI(); return; }
+        const order = computeBFS(s);
+        order.forEach((idx, k) => { vis.visited.add(idx); vis.bfs.set(idx, k + 1); });
+        setStatus("ok", `Cities reachable from ${city[s]} (BFS order): ${order.map((i) => city[i]).join(" -> ")}`);
+        refreshUI();
+      }
+
+      document.getElementById("find-route-btn").addEventListener("click", () => runShortest(false));
+      document.getElementById("step-dijkstra-btn").addEventListener("click", () => runShortest(true));
+      document.getElementById("run-bfs-btn").addEventListener("click", runBFS);
+      document.getElementById("reset-demo-btn").addEventListener("click", resetDemo);
+
+      document.getElementById("ex-shortest").addEventListener("click", () => {
+        document.getElementById("src-city").value = "Mysuru";
+        document.getElementById("dst-city").value = "Hyderabad";
+        runShortest(false);
+      });
+      document.getElementById("ex-noroute").addEventListener("click", () => {
+        document.getElementById("src-city").value = "Bengaluru";
+        document.getElementById("dst-city").value = "Goa";
+        runShortest(false);
+      });
+      document.getElementById("ex-bfs").addEventListener("click", () => {
+        document.getElementById("bfs-city").value = "Mysuru";
+        runBFS();
+      });
+
+      document.getElementById("add-city-btn").addEventListener("click", () => {
+        const inp = document.getElementById("new-city-input");
+        const res = addCityInternal(inp.value);
+        clearVis(); hideSteps();
+        if (res.ok) { inp.value = ""; setStatus("ok", res.msg); } else { setStatus("err", res.msg); }
+        refreshUI();
+      });
+
+      document.getElementById("add-road-btn").addEventListener("click", () => {
+        const a = document.getElementById("road-city-a").value;
+        const b = document.getElementById("road-city-b").value;
+        const raw = document.getElementById("road-dist").value.trim();
+        const res = addRoadInternal(a, b, raw === "" ? NaN : Number(raw));
+        clearVis(); hideSteps();
+        if (res.ok) { document.getElementById("road-dist").value = ""; setStatus("ok", res.msg); }
+        else { setStatus("err", res.msg); }
+        refreshUI();
+      });
+
+      /* 8. Drag Nodes on SVG */
+      const svgEl = document.getElementById("graph-svg");
+      let drag = -1;
+      svgEl.addEventListener("pointerdown", (e) => {
+        const g = e.target.closest(".city-node");
+        if (!g) return;
+        drag = Number(g.getAttribute("data-idx"));
+        svgEl.setPointerCapture(e.pointerId);
+      });
+      svgEl.addEventListener("pointermove", (e) => {
+        if (drag === -1) return;
+        const r = svgEl.getBoundingClientRect();
+        pos[drag] = {
+          x: Math.max(30, Math.min(610, ((e.clientX - r.left) / r.width) * 640)),
+          y: Math.max(30, Math.min(330, ((e.clientY - r.top) / r.height) * 360))
+        };
+        renderGraph();
+      });
+      svgEl.addEventListener("pointerup", () => { drag = -1; });
+      svgEl.addEventListener("pointercancel", () => { drag = -1; });
+
+      resetDemo();
+    })();
+  </script>
+</body>
+</html>
