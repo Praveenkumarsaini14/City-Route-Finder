@@ -54,3 +54,6 @@ Two core structures maintain the road map (up to `MAX = 10` cities, with `INF = 
 - **Prashant Singh Shekhawat** (`1AX25CS102`)
 - **Pradeep Thagunna** (`1AX25CS097`)
 - **Pavanraj K Sheregar** (`1AX25CS091`)
+
+## Git Branching Demonstration
+This update demonstrates Git branching and version control.
